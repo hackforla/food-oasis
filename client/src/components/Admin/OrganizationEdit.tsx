@@ -748,10 +748,18 @@ const OrganizationEdit = () => {
                 }}
                 onClick={() => {
                   handleConfirmDialogOpen({
-                    callback: () => {
-                      stakeholderService.remove(values.id);
-                      setNextUrl("/admin/verificationadmin");
-                      handleSubmit();
+                    callback: async () => {
+                      try {
+                        await stakeholderService.remove(values.id);
+                        setToast({ message: "Delete successful." });
+                        navigate("/admin/verificationadmin");
+                      } catch (err) {
+                        setToast({
+                          message: "Delete failed. Please try again.",
+                          type: "error",
+                        });
+                        console.error(err);
+                      }
                     },
                   });
                 }}

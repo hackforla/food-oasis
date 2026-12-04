@@ -80,13 +80,13 @@ export const confirmed = "#008000";
 export const headingText = "#1B1B1B";
 export const bodyText = "#313233";
 export const inactiveButton = "#949494";
-export const linkNormal = "#1976D2";
+export const linkNormal = "#0D47A1"; // 5.8:1 on #B6D8FB, 8.6:1 on white (WCAG AA)
 export const linkVisited = "#551A8B";
 export const linkHovered = "#004BA0";
 export const darkGray = "#4D4D4D";
 export const disabledText = "#999999";
 export const tooltipHover = "rgba(51, 102, 153, 0.2)";
-export const linkText = "#4A80F5";
+export const linkText = "#1976D2";
 
 //Icon and List Colors
 export const foodPantry = "#0A7572";

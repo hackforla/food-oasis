@@ -350,7 +350,7 @@ const StakeholderPreview = ({
                   </Typography>
 
                   <Typography
-                    color="linkText"
+                    color={linkText}
                     align="right"
                     sx={{
                       "&:hover": {
@@ -474,7 +474,7 @@ const StakeholderPreview = ({
             <InternalLink
               href={getLinkUrl(stakeholder)}
               onClick={() => handleSelectOrganization(stakeholder)}
-              sx={{                
+              sx={{
                 color: linkText,
                 cursor: "pointer",
                 border: "none",

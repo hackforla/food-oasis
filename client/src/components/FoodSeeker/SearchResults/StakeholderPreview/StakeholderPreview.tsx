@@ -40,7 +40,7 @@ import {
 } from "../../../../appReducer";
 import type { SearchStakeholder } from "../../../../types/appState";
 import type { Hour } from "../../../../types/Stakeholder";
-import { success } from "../../../../theme/palette";
+import { linkText, success } from "../../../../theme/palette";
 import HighlightedText from "./HighlightedText";
 
 const isLastOccurrenceInMonth = (tenantTimeZone: string) => {
@@ -350,7 +350,7 @@ const StakeholderPreview = ({
                   </Typography>
 
                   <Typography
-                    color="link.normal"
+                    color="linkText"
                     align="right"
                     sx={{
                       "&:hover": {
@@ -475,6 +475,7 @@ const StakeholderPreview = ({
               href={getLinkUrl(stakeholder)}
               onClick={() => handleSelectOrganization(stakeholder)}
               sx={{                
+                color: linkText,
                 cursor: "pointer",
                 border: "none",
               }}

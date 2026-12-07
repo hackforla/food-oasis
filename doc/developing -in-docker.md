@@ -58,5 +58,5 @@ guide](https://code.visualstudio.com/docs/containers/debug-common) on
 debugging an application running in docker.
 
 NodeJS [official guide to
-debugging](https://nodejs.org/en/docs/guides/debugging-getting-started/#command-line-options)
+debugging](https://nodejs.org/en/learn/getting-started/debugging/#command-line-options)
 describes how to use `node inspector`.

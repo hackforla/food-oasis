@@ -27,8 +27,8 @@ import { disabledText, error as errorColor } from "theme/palette";
 import Label from "../ui/Label";
 import Textarea from "../ui/Textarea";
 import {
-  FAR_FROM_LOS_ANGELES_WARNING,
-  isOver100MilesFromLosAngelesCenter,
+  FAR_FROM_CENTER_WARNING,
+  isOver100MilesFromServiceCenter,
 } from "helpers/coordinates";
 
 const ITEM_HEIGHT = 48;
@@ -839,7 +839,7 @@ export default function Identification({
             )}
           </div>
         </Grid>
-        {isOver100MilesFromLosAngelesCenter(
+        {isOver100MilesFromServiceCenter(
           values.latitude,
           values.longitude
         ) ? (
@@ -850,7 +850,7 @@ export default function Identification({
               color="warning.main"
               variant="body2"
             >
-              {FAR_FROM_LOS_ANGELES_WARNING}
+              {FAR_FROM_CENTER_WARNING}
             </Typography>
           </Grid>
         ) : null}

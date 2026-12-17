@@ -1,6 +1,6 @@
 import {
-  FAR_FROM_LOS_ANGELES_WARNING,
-  isOver100MilesFromLosAngelesCenter,
+  FAR_FROM_CENTER_WARNING,
+  isOver100MilesFromServiceCenter,
   latitudeSchema,
   longitudeSchema,
 } from "../helpers/coordinates";
@@ -13,32 +13,32 @@ describe("organization coordinates", () => {
 
   test("warns only when a point is over 100 miles from the center of Los Angeles", () => {
     expect(
-      isOver100MilesFromLosAngelesCenter(
+      isOver100MilesFromServiceCenter(
         losAngeles.latitude,
         losAngeles.longitude
       )
     ).toBe(false);
     expect(
-      isOver100MilesFromLosAngelesCenter(santaAna.latitude, santaAna.longitude)
+      isOver100MilesFromServiceCenter(santaAna.latitude, santaAna.longitude)
     ).toBe(false);
     expect(
-      isOver100MilesFromLosAngelesCenter(
+      isOver100MilesFromServiceCenter(
         sanBernardino.latitude,
         sanBernardino.longitude
       )
     ).toBe(false);
     expect(
-      isOver100MilesFromLosAngelesCenter(
+      isOver100MilesFromServiceCenter(
         imperialValley.latitude,
         imperialValley.longitude
       )
     ).toBe(true);
-    expect(isOver100MilesFromLosAngelesCenter("", "")).toBe(false);
-    expect(isOver100MilesFromLosAngelesCenter(null, null)).toBe(false);
+    expect(isOver100MilesFromServiceCenter("", "")).toBe(false);
+    expect(isOver100MilesFromServiceCenter(null, null)).toBe(false);
   });
 
   test("uses the agreed warning copy", () => {
-    expect(FAR_FROM_LOS_ANGELES_WARNING).toContain(
+    expect(FAR_FROM_CENTER_WARNING).toContain(
       "over 100 miles from the center of Los Angeles"
     );
   });

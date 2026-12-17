@@ -1,16 +1,15 @@
 import * as Yup from "yup";
-import { DEFAULT_VIEWPORTS } from "./Constants";
+import { DEFAULT_VIEWPORT, TENANT_METADATA } from "./Constants";
 import { haversineDistanceInMiles } from "./index";
 
-/** Center of the Los Angeles map viewport. */
-export const LOS_ANGELES_CENTER = DEFAULT_VIEWPORTS[1].center;
+/** Center of the current site's map. Los Angeles, Hawaii, McKinney, and Santa Barbara each have their own. */
+export const SERVICE_AREA_CENTER = DEFAULT_VIEWPORT.center;
 
-export const FAR_FROM_LOS_ANGELES_MILES = 100;
+export const FAR_FROM_CENTER_MILES = 100;
 
-export const FAR_FROM_LOS_ANGELES_WARNING =
-  "Warning: This location is over 100 miles from the center of Los Angeles and outside the site's service area. Please confirm the address is correct before saving.";
+export const FAR_FROM_CENTER_WARNING = `Warning: This location is over 100 miles from the center of ${TENANT_METADATA.tenantName}. Please confirm the address is correct before saving.`;
 
-export function isOver100MilesFromLosAngelesCenter(
+export function isOver100MilesFromServiceCenter(
   latitude: number | string | null | undefined,
   longitude: number | string | null | undefined
 ): boolean {
@@ -35,9 +34,9 @@ export function isOver100MilesFromLosAngelesCenter(
     haversineDistanceInMiles(
       lat,
       lng,
-      LOS_ANGELES_CENTER.latitude,
-      LOS_ANGELES_CENTER.longitude
-    ) > FAR_FROM_LOS_ANGELES_MILES
+      SERVICE_AREA_CENTER.latitude,
+      SERVICE_AREA_CENTER.longitude
+    ) > FAR_FROM_CENTER_MILES
   );
 }
 

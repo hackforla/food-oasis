@@ -26,6 +26,10 @@ import { OrganizationSectionWithSetFieldValueProps } from "types/Organization";
 import { disabledText, error as errorColor } from "theme/palette";
 import Label from "../ui/Label";
 import Textarea from "../ui/Textarea";
+import {
+  FAR_FROM_LOS_ANGELES_WARNING,
+  isOver100MilesFromLosAngelesCenter,
+} from "helpers/coordinates";
 
 const ITEM_HEIGHT = 48;
 const ITEM_PADDING_TOP = 8;
@@ -695,6 +699,7 @@ export default function Identification({
             name="latitude"
             placeholder="Latitude *"
             value={values.latitude}
+            disabled
             onChange={handleChange}
             onBlur={handleBlur}
             helperText={touched.latitude ? errors.latitude : ""}
@@ -715,6 +720,7 @@ export default function Identification({
             name="longitude"
             placeholder="Longitude *"
             value={values.longitude}
+            disabled
             onChange={handleChange}
             onBlur={handleBlur}
             helperText={touched.longitude ? errors.longitude : ""}
@@ -833,6 +839,21 @@ export default function Identification({
             )}
           </div>
         </Grid>
+        {isOver100MilesFromLosAngelesCenter(
+          values.latitude,
+          values.longitude
+        ) ? (
+          <Grid size={12}>
+            <Typography
+              role="status"
+              data-testid="distant-coordinates-warning"
+              color="warning.main"
+              variant="body2"
+            >
+              {FAR_FROM_LOS_ANGELES_WARNING}
+            </Typography>
+          </Grid>
+        ) : null}
 
         <Grid
           sx={{

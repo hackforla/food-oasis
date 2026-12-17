@@ -50,15 +50,12 @@ import {
   LINKEDIN_REGEX,
   PINTEREST_REGEX,
   TWITTER_REGEX,
-  DEFAULT_VIEWPORTS,
-  TENANT_ID,
 } from "../../helpers/Constants";
+import { latitudeSchema, longitudeSchema } from "../../helpers/coordinates";
 import { useSuggestionByStakeholderId } from "hooks/useSuggestionByStakeholderId";
 import { useStakeholderLog } from "hooks/useStakeholderLog";
 
 const phoneRegExp = /^\(\d{3}\) \d{3}-\d{4}$/;
-const tenantViewport =
-  DEFAULT_VIEWPORTS[TENANT_ID as keyof typeof DEFAULT_VIEWPORTS];
 const verificationStatusNames = VERIFICATION_STATUS_NAMES as Record<
   number,
   string
@@ -92,32 +89,8 @@ const validationSchema = Yup.object().shape({
   city: Yup.string().required("City is required."),
   state: Yup.string().required("State is required."),
   zip: Yup.string().required("Zip code is required."),
-  latitude: Yup.number()
-    .required("Latitude is required.")
-    .test(
-      "latitude-range",
-      `Latitude must be between ${Number(
-        tenantViewport.bbox.split(",")[1]
-      )} and ${Number(tenantViewport.bbox.split(",")[3])}`,
-      (value) => {
-        const minLat = Number(tenantViewport.bbox.split(",")[1]);
-        const maxLat = Number(tenantViewport.bbox.split(",")[3]);
-        return Number(value) >= minLat && Number(value) <= maxLat;
-      }
-    ),
-  longitude: Yup.number()
-    .required("Longitude is required.")
-    .test(
-      "longitude-range",
-      `Longitude must be between ${Number(
-        tenantViewport.bbox.split(",")[0]
-      )} and ${Number(tenantViewport.bbox.split(",")[2])}`,
-      (value) => {
-        const minLng = Number(tenantViewport.bbox.split(",")[0]);
-        const maxLng = Number(tenantViewport.bbox.split(",")[2]);
-        return Number(value) >= minLng && Number(value) <= maxLng;
-      }
-    ),
+  latitude: latitudeSchema,
+  longitude: longitudeSchema,
   email: optionalEmailSchema,
   adminContactEmail: optionalEmailSchema,
   donationContactEmail: optionalEmailSchema,

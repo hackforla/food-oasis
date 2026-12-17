@@ -15,11 +15,6 @@ test.describe("OrganizationEdit", () => {
     );
     await page.getByTestId("menu-button").click();
     await page.getByRole("link", { name: "Add New Organization" }).click();
-    await page.getByRole("textbox", { name: "Latitude *" }).click();
-    await page.getByRole("textbox", { name: "Latitude *" }).click();
-    await page.getByRole("textbox", { name: "Latitude *" }).fill("34");
-    await page.getByRole("textbox", { name: "Longitude *" }).click();
-    await page.getByRole("textbox", { name: "Longitude *" }).fill("-118");
 
     await page.getByRole("tab", { name: "Business Hours" }).click();
     await page.getByRole("button", { name: "Add Hours" }).click();
@@ -58,69 +53,24 @@ test.describe("OrganizationEdit", () => {
       .fill("12:30 PM");
   });
 
-  test("Should show validation errors for out-of-range coordinates", async ({
+  test("does not allow manual edits of latitude and longitude", async ({
     page,
   }) => {
     await page.getByTestId("menu-button").click();
     await page.getByRole("link", { name: "Add New Organization" }).click();
 
-    await page.getByRole("textbox", { name: "Latitude *" }).fill("11");
-    await page.keyboard.press("Tab");
     await expect(
-      page.getByText("Latitude must be between 33.6988 and 34.8233", {
-        exact: false,
-      })
-    ).toBeVisible();
-
-    await page.getByRole("textbox", { name: "Latitude *" }).fill("110");
-    await page.keyboard.press("Tab");
+      page.getByRole("textbox", { name: "Latitude *" })
+    ).toBeDisabled();
     await expect(
-      page.getByText("Latitude must be between 33.6988 and 34.8233", {
-        exact: false,
-      })
-    ).toBeVisible();
-
-    await page
-      .getByRole("textbox", { name: "Longitude *" })
-      .fill("-12.2720047");
-    await page.keyboard.press("Tab");
+      page.getByRole("textbox", { name: "Longitude *" })
+    ).toBeDisabled();
     await expect(
-      page.getByText("Longitude must be between -118.9517 and -117.6462", {
-        exact: false,
-      })
-    ).toBeVisible();
-
-    await page
-      .getByRole("textbox", { name: "Longitude *" })
-      .fill("-120.2720047");
-    await page.keyboard.press("Tab");
+      page.getByText("Latitude must be between", { exact: false })
+    ).toHaveCount(0);
     await expect(
-      page.getByText("Longitude must be between -118.9517 and -117.6462", {
-        exact: false,
-      })
-    ).toBeVisible();
-  });
-
-  test("Should show required field errors when latitude and longitude are empty", async ({
-    page,
-  }) => {
-    await page.getByTestId("menu-button").click();
-    await page.getByRole("link", { name: "Add New Organization" }).click();
-
-    const latInput = page.getByRole("textbox", { name: "Latitude *" });
-    await latInput.click();
-    await page.keyboard.press("Tab");
-
-    const lngInput = page.getByRole("textbox", { name: "Longitude *" });
-    await lngInput.click();
-    await page.keyboard.press("Tab");
-
-    await expect(
-      page.getByText("Latitude is required", { exact: false })
-    ).toBeVisible();
-    await expect(
-      page.getByText("Longitude is required", { exact: false })
-    ).toBeVisible();
+      page.getByText("Longitude must be between", { exact: false })
+    ).toHaveCount(0);
   });
   test("Should show error when closing time is before opening time", async ({
     page,

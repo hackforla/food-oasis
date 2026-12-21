@@ -1,7 +1,7 @@
 export interface SurveyLink {
   display: "button" | "text";
   label: string;
-  url?: string;
+  url?: string | null;
   action: "optOut" | "navigate";
 }
 // This has to be kept in sync with CONSTRAINT chk_survey_where_to_prompt in

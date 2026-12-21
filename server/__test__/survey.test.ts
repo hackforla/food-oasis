@@ -154,6 +154,26 @@ describe("SurveyRequestSchema", () => {
       })
     ).toBe(false);
   });
+  it("accepts an optOut link with a null URL", () => {
+    expect(
+      validate({
+        ...surveyRequest,
+        links: [
+          { display: "text", label: "No thanks", action: "optOut", url: null },
+        ],
+      })
+    ).toBe(true);
+  });
+  it("rejects a navigate link with a null URL", () => {
+    expect(
+      validate({
+        ...surveyRequest,
+        links: [
+          { display: "button", label: "Sure", action: "navigate", url: null },
+        ],
+      })
+    ).toBe(false);
+  });
   it.each([
     ["title", SURVEY_TITLE_MAX],
     ["prompt", SURVEY_PROMPT_MAX],

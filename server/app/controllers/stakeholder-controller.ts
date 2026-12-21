@@ -225,7 +225,7 @@ const remove: RequestHandler<
     res.sendStatus(200);
   } catch (err) {
     console.error(err);
-    res.status(500);
+    res.sendStatus(500);
   }
 };
 

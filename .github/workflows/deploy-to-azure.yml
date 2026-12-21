@@ -1,0 +1,152 @@
+# Build the Food Oasis image, push it to the Hack for LA incubator's Azure container registry,
+# and restart its Web App. develop deploys to stage, main to prod. It replaced
+# deployToIncubator.yml, which deployed to the incubator's AWS ECS services, when Food Oasis
+# moved to Azure (hackforla/incubator#322).
+#
+# Based on hackforla/incubator's template
+# github-actions/workflow-configs/templates/deploy-to-azure.yml, with these differences:
+#   - It runs on push, and one file covers both branches instead of the template's one copy
+#     per branch, so the two environments cannot drift apart. It can also be run by hand
+#     (Actions tab -> "Deploy to Azure" -> "Run workflow") on develop or main, to redeploy
+#     that branch; any other branch is refused.
+#   - The restart only runs once the repository variable DEPLOY_STAGE or DEPLOY_PROD is
+#     "true" (Settings -> Secrets and variables -> Actions -> Variables). While it is not, the
+#     image is pushed and the run passes without touching the Web App.
+#
+# The image goes to food-oasis/fullstack under two tags: the environment, which the Web App
+# runs, and the 7-character commit SHA, which records what was deployed. The Web App is then
+# restarted, which makes it pull the environment tag, and the run waits until the app's main
+# container is running the image just built and answers its health check. While the new
+# container starts, the old one keeps serving. If the new container never starts, the app is
+# down until a working image is deployed: re-run this workflow on the last commit that worked.
+
+name: Deploy to Azure
+
+on:
+  push:
+    branches:
+      - develop
+      - main
+  workflow_dispatch:
+
+env:
+  # --- Project settings ------------------------------------------------------------------
+  PROJECT: food-oasis
+  APPLICATION_TYPE: fullstack
+  # The client ID of the CI identity food-oasis-ci. It is not a secret.
+  AZURE_CLIENT_ID: 34c5fa03-ca04-41b8-a71a-a758be66b39d
+  DOCKERFILE: Dockerfile
+  BUILD_CONTEXT: .
+  # How long to wait, in seconds, for the new container to start and pass its health check.
+  # A normal start takes about a minute, but after a deploy whose container wouldn't start,
+  # Azure has taken 8 minutes to start the next one.
+  HEALTH_TIMEOUT: 900
+  ENVIRONMENT: ${{ github.ref_name == 'main' && 'prod' || 'stage' }}
+
+  # --- Incubator platform: the same for every project ------------------------------------
+  AZURE_TENANT_ID: 8d4de52f-0fe7-43d5-a950-f268f4a09ead
+  AZURE_SUBSCRIPTION_ID: 12253474-af37-486c-bf98-182c9b3bdeb2
+  REGISTRY: hflaincubator.azurecr.io
+
+# Queue deploys to the same environment rather than letting two race each other.
+concurrency:
+  group: deploy-to-azure-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    # A run started by hand on any other branch would otherwise deploy it to stage.
+    if: github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write # to request the OIDC token that logs in as the CI identity
+      contents: read # to check out the code
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Derive resource names
+        run: |
+          echo "IMAGE_REPOSITORY=${REGISTRY}/${PROJECT}/${APPLICATION_TYPE}" >> "$GITHUB_ENV"
+          echo "IMAGE_TAG=${ENVIRONMENT}" >> "$GITHUB_ENV"
+          echo "COMMIT_TAG=${GITHUB_SHA::7}" >> "$GITHUB_ENV"
+          echo "RESOURCE_GROUP=${PROJECT}" >> "$GITHUB_ENV"
+          echo "WEB_APP=hfla-${PROJECT}-${APPLICATION_TYPE}-${ENVIRONMENT}" >> "$GITHUB_ENV"
+
+      - name: Log in to Azure
+        uses: azure/login@v3
+        with:
+          client-id: ${{ env.AZURE_CLIENT_ID }}
+          tenant-id: ${{ env.AZURE_TENANT_ID }}
+          subscription-id: ${{ env.AZURE_SUBSCRIPTION_ID }}
+
+      # Keep --provenance=false: without it the push is an index wrapping the image, and its
+      # digest isn't the one the Web App reports, so the wait step below never matches.
+      - name: Build and push the image
+        run: |
+          docker build -f "$DOCKERFILE" --provenance=false \
+            -t "$IMAGE_REPOSITORY:$IMAGE_TAG" \
+            -t "$IMAGE_REPOSITORY:$COMMIT_TAG" \
+            "$BUILD_CONTEXT"
+          az acr login --name "${REGISTRY%%.*}"
+          docker push "$IMAGE_REPOSITORY:$IMAGE_TAG"
+          docker push "$IMAGE_REPOSITORY:$COMMIT_TAG"
+          # The pushed image's digest, which the Web App reports for the image it is running.
+          echo "IMAGE_DIGEST=$(docker image inspect --format '{{index .RepoDigests 0}}' "$IMAGE_REPOSITORY:$IMAGE_TAG" | cut -d@ -f2)" >> "$GITHUB_ENV"
+
+      - name: Restart the Web App
+        if: (env.ENVIRONMENT == 'stage' && vars.DEPLOY_STAGE == 'true') || (env.ENVIRONMENT == 'prod' && vars.DEPLOY_PROD == 'true')
+        run: |
+          az webapp restart --resource-group "$RESOURCE_GROUP" --name "$WEB_APP"
+
+      # The old container keeps serving while the new one starts, so a health check alone
+      # can pass against the old one. This waits for the main container to be running the
+      # image just built, then for the health check, then checks the new container is still
+      # the one running.
+      - name: Wait for the new container to start and pass its health check
+        if: (env.ENVIRONMENT == 'stage' && vars.DEPLOY_STAGE == 'true') || (env.ENVIRONMENT == 'prod' && vars.DEPLOY_PROD == 'true')
+        run: |
+          deadline=$((SECONDS + HEALTH_TIMEOUT))
+          # Prints "<image digest> <status>". Fields Azure leaves empty, such as the digest of a
+          # container that has exited, print as "none". Never fails, so the step's `bash -e`
+          # doesn't end the wait on a passing error.
+          main_status() {
+            az webapp sitecontainers status --resource-group "$RESOURCE_GROUP" --name "$WEB_APP" \
+              --container-name main --query "join(' ', [ImageDigest || 'none', Status || 'none'])" \
+              --output tsv 2>/dev/null || echo "unavailable"
+          }
+          echo "Waiting for the main container to run $IMAGE_DIGEST"
+          last=""
+          until [ "$(main_status)" = "$IMAGE_DIGEST Running" ]; do
+            now=$(main_status)
+            if [ "$now" != "$last" ]; then echo "Main container: $now"; last=$now; fi
+            if [ "$SECONDS" -ge "$deadline" ]; then
+              echo "::error::The new container was not running within $HEALTH_TIMEOUT seconds. Last status: $(main_status)"
+              exit 1
+            fi
+            sleep 10
+          done
+
+          host=$(az webapp show --resource-group "$RESOURCE_GROUP" --name "$WEB_APP" \
+            --query defaultHostName --output tsv)
+          path=$(az webapp config show --resource-group "$RESOURCE_GROUP" --name "$WEB_APP" \
+            --query healthCheckPath --output tsv)
+          url="https://${host}${path:-/}"
+          echo "Polling $url"
+          until [ "$(curl --silent --output /dev/null --write-out '%{http_code}' --max-time 30 "$url")" = "200" ]; do
+            if [ "$SECONDS" -ge "$deadline" ]; then
+              echo "::error::$url did not return 200 within $HEALTH_TIMEOUT seconds."
+              exit 1
+            fi
+            sleep 10
+          done
+
+          if [ "$(main_status)" != "$IMAGE_DIGEST Running" ]; then
+            echo "::error::The new container stopped after starting. Status: $(main_status)"
+            exit 1
+          fi
+          echo "The new container is running and $url returned 200"
+
+      - name: Report a run that didn't restart
+        if: ${{ !((env.ENVIRONMENT == 'stage' && vars.DEPLOY_STAGE == 'true') || (env.ENVIRONMENT == 'prod' && vars.DEPLOY_PROD == 'true')) }}
+        run: |
+          echo "Pushed $IMAGE_REPOSITORY:$IMAGE_TAG and :$COMMIT_TAG ($IMAGE_DIGEST). DEPLOY_${ENVIRONMENT^^} is not \"true\", so the Web App was not restarted."

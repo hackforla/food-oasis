@@ -9,8 +9,10 @@ exports.shorthands = undefined;
  */
 exports.up = (pgm) => {
   // NOTE: the options in the where_to_prompt check are duplicated in
-  // server/types/survey-types.ts, client/src/types/Survey.ts and
-  // client/src/Routes.tsx. These need to be kept in sync by hand.
+  // server/types/survey-types.ts and client/src/types/Survey.ts. They have
+  // to match the current routes in client/src/Routes.tsx, so these options
+  // will have to be updated if the routes in client/src/Routes.tsx ever change.
+  // These need to be kept in sync by hand.
 
   // Survey table stores all historical surveys; current survey is
   // determined by which survey for a given tenant has the highest `id`

@@ -23,10 +23,10 @@ const getPublicByTenantId = async (
     order by id desc
     limit 1
   `;
-  const row = await db.oneOrNone<Survey>(sql, { tenantId });
+  const row = await db.oneOrNone(sql, { tenantId });
   if (!row) return null;
 
-  const survey = camelcaseKeys(row);
+  const survey: Survey = camelcaseKeys(row);
   return survey.isEnabled ? survey : null;
 };
 
@@ -52,10 +52,10 @@ const getAdminByTenantId = async (
     order by s.id desc
     limit 1
   `;
-  const row = await db.oneOrNone<AdminSurvey>(sql, { tenantId });
+  const row = await db.oneOrNone(sql, { tenantId });
   if (!row) return null;
 
-  const survey = camelcaseKeys(row);
+  const survey: AdminSurvey = camelcaseKeys(row);
   return survey;
 };
 
@@ -102,9 +102,9 @@ const create = async (
     from saved s
     left join login l on l.id = s.updated_by
   `;
-  const row = await db.one<AdminSurvey>(sql, { ...request, updatedBy });
+  const row = await db.one(sql, { ...request, updatedBy });
 
-  const survey = camelcaseKeys(row);
+  const survey: AdminSurvey = camelcaseKeys(row);
   return survey;
 };
 
@@ -148,10 +148,10 @@ const updateCurrent = async (
     from saved s
     left join login l on l.id = s.updated_by
   `;
-  const row = await db.oneOrNone<AdminSurvey>(sql, { ...request, updatedBy });
+  const row = await db.oneOrNone(sql, { ...request, updatedBy });
   if (!row) return null;
 
-  const survey = camelcaseKeys(row);
+  const survey: AdminSurvey = camelcaseKeys(row);
   return survey;
 };
 

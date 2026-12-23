@@ -87,6 +87,7 @@ export const darkGray = "#4D4D4D";
 export const disabledText = "#999999";
 export const tooltipHover = "rgba(51, 102, 153, 0.2)";
 export const linkText = "#1976D2";
+export const linkOnDarkBackground = "#2B63D9";
 
 //Icon and List Colors
 export const foodPantry = "#0A7572";

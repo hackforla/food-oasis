@@ -14,6 +14,7 @@ import { PageWrapper } from "./PageWrapper";
 import IconSpacerSVG from "./assets/IconSpacerSVG";
 import faqbg from "./assets/faq-bg.webp";
 import SEO from "../SEO";
+import { linkOnDarkBackground } from "../../theme/palette";
 
 const About = () => {
   useEffect(() => {
@@ -141,7 +142,7 @@ const About = () => {
                     food resource open to the public in Los Angeles, our
                     volunteers work hard to ensure the information listed is
                     updated. To suggest a listing missing from our directory,{" "}
-                    <Link to={"/suggestion"} component={RouterLink}>
+                    <Link to={"/suggestion"} component={RouterLink} color={linkOnDarkBackground}>
                       use this link
                     </Link>
                     .
@@ -213,7 +214,7 @@ const About = () => {
               </Typography>
               <Typography component="dd">
                 Please visit our “
-                <Link to={"/suggestion"} component={RouterLink}>
+                <Link to={"/suggestion"} component={RouterLink} color={linkOnDarkBackground}>
                   Suggest New Listing
                 </Link>
                 ” page.

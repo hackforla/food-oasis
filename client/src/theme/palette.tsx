@@ -125,6 +125,7 @@ export const palette = {
     hovered: linkHovered,
     normal: linkNormal,
     visited: linkVisited,
+    darkBackground: linkOnDarkBackground,
   },
   inactiveButton: {
     light: "#D0D0D0",

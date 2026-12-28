@@ -18,6 +18,8 @@ import foodBank from "./assets/food-bank.png";
 import foodCycle from "./assets/food-cycle.png";
 import foodForward from "./assets/food-forward.png";
 import SEO from "../SEO";
+import type { theme } from "@mui/material/styles"
+import { linkOnDarkBackground } from "../../theme/palette";
 
 const About = () => {
   useEffect(() => {
@@ -154,6 +156,11 @@ const About = () => {
               We are a 100% volunteer-run project. We are part of{" "}
               <Link
                 href="https://hackforla.org/"
+                sx={(theme: Theme) => ({
+                  "&.MuiLink-root": {
+                    color: theme.palette.link.darkBackground,
+                  },
+                })}
                 target={"_blank"}
                 rel="noopener noreferrer"
               >
@@ -207,7 +214,15 @@ const About = () => {
             variant="body1"
           >
             For more information, please visit our{" "}
-            <Link to={"/faqs"} component={RouterLink}>
+            <Link 
+              to={"/faqs"} 
+              component={RouterLink}
+              sx={(theme: Theme) => ({
+                "&.MuiLink-root": {
+                  color: theme.palette.link.darkBackground,
+                },
+              })}
+            >
               FAQ page
             </Link>
             .
@@ -263,7 +278,14 @@ const About = () => {
             <Typography align="center">
               Please contact our Support Team
               <br />
-              <Link href="mailto:foodoasisinfo@hackforla.org">
+              <Link 
+                href="mailto:foodoasisinfo@hackforla.org" 
+                sx={(theme: Theme) => ({
+                  "&.MuiLink-root": {
+                    color: theme.palette.link.darkBackground,
+                  },
+                })}
+              >
                 foodoasisinfo@hackforla.org
               </Link>
             </Typography>

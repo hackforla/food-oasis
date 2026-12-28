@@ -65,6 +65,9 @@ export default function Link(theme: Theme) {
             "&:active": {
               color: theme.palette.primary.light,
             },
+            "&:darkBackground": {
+              color: theme.palette.link.darkBackground,
+            },
           },
         },
       ],
